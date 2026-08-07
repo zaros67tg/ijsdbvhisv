@@ -6,13 +6,17 @@ import random from "random";
 const path = "./data.json";
 
 const makeCommits = (n) => {
-  // Stop and push when we hit 0
-  if (n === 0) return simpleGit().push();
+  // Stop when we hit 0
+  if (n === 0) {
+    console.log("All 200 commits created! Ready to push.");
+    return; // We will push manually at the end to be safe!
+  }
 
-  // MUST BE INSIDE THE FUNCTION to pick a new date every loop!
-  const x = random.int(0, 54);
-  const y = random.int(0, 6);
-  const date = moment().subtract(1, "y").add(1, "d").add(x, "w").add(y, "d").format();
+  // Pick a random number of days ago (between 0 and 365)
+  const daysToSubtract = random.int(0, 365);
+  
+  // Create the date strictly in the past
+  const date = moment().subtract(daysToSubtract, "d").format();
 
   const data = {
     date: date,
@@ -25,6 +29,5 @@ const makeCommits = (n) => {
   });
 };
 
-// 400 is the sweet spot! It leaves enough days empty to look scattered, 
-// but will randomly stack up on certain days to make them dark green.
-makeCommits(400);
+// Start the process for exactly 200 commits!
+makeCommits(200);
