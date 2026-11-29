@@ -43,12 +43,8 @@ async function backfillCommits(startDate, endDate, maxCommitsPerDay = 4, skipCha
   console.log('Backfill completed successfully.');
 }
 
-// Example usage:
-// 1. To fix missing 2026 activity (e.g., June 1, 2026 through August 1, 2026):
-// backfillCommits('2026-06-01', '2026-08-01', 5, 0.2);
-
-// 2. To commit for today:
-const today = moment().format('YYYY-MM-DD');
-backfillCommits(today, today, 3, 0.1).then(() => {
-  git.push();
-});
+// Fill the gap from late June 2026 to today (Nov 30, 2026)
+backfillCommits('2026-06-20', '2026-11-30', 4, 0.2)
+  .then(() => git.push())
+  .then(() => console.log('Pushed to GitHub!'))
+  .catch((err) => console.error('Error:', err));
