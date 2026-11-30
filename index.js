@@ -5,7 +5,21 @@ const FILE_PATH = './data.json';
 
 const git = simpleGit();
 
+async function ensureGitIdentity() {
+  const name = await git.getConfig('user.name');
+  const email = await git.getConfig('user.email');
+
+  if (!name.value) {
+    await git.addConfig('user.name', 'zaros67tg');
+  }
+  if (!email.value) {
+    await git.addConfig('user.email', 'zaros67tg@users.noreply.github.com');
+  }
+}
+
 async function backfillCommits(startDate, endDate, maxCommitsPerDay = 4, skipChance = 0.2) {
+  await ensureGitIdentity();
+
   let current = moment(startDate, 'YYYY-MM-DD');
   const end = moment(endDate, 'YYYY-MM-DD');
 
