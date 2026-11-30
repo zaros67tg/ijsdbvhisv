@@ -5,25 +5,15 @@ const FILE_PATH = './data.json';
 
 const git = simpleGit();
 
-/**
- * Creates commits for a given date range with random variation.
- * @param {string} startDate - Format 'YYYY-MM-DD'
- * @param {string} endDate   - Format 'YYYY-MM-DD'
- * @param {number} maxCommitsPerDay - Maximum commits to create on active days
- * @param {number} skipChance - Probability (0 to 1) of skipping a day to look realistic
- */
-async function backfillCommits(startDate, endDate, maxCommitsPerDay = 4, skipChance = 0.25) {
+async function backfillCommits(startDate, endDate, maxCommitsPerDay = 4, skipChance = 0.2) {
   let current = moment(startDate, 'YYYY-MM-DD');
   const end = moment(endDate, 'YYYY-MM-DD');
 
   while (current.isSameOrBefore(end)) {
-    // Skip random days to keep the graph looking organic
     if (Math.random() > skipChance) {
-      // Pick a random number of commits for this day (between 1 and maxCommitsPerDay)
       const dailyCommits = Math.floor(Math.random() * maxCommitsPerDay) + 1;
 
       for (let i = 0; i < dailyCommits; i++) {
-        // Spread commit times throughout the day
         const commitDate = current
           .clone()
           .add(Math.floor(Math.random() * 12) + 8, 'hours')
@@ -40,11 +30,22 @@ async function backfillCommits(startDate, endDate, maxCommitsPerDay = 4, skipCha
     current.add(1, 'day');
   }
 
-  console.log('Backfill completed successfully.');
+  await git.push();
+  console.log('Done!');
 }
 
-// Fill the gap from late June 2026 to today (Nov 30, 2026)
-backfillCommits('2026-06-20', '2026-11-30', 4, 0.2)
-  .then(() => git.push())
-  .then(() => console.log('Pushed to GitHub!'))
-  .catch((err) => console.error('Error:', err));
+const today = moment().format('YYYY-MM-DD');
+
+if (process.env.GITHUB_EVENT_NAME === 'workflow_dispatch') {
+  // Runs ONLY when you manually click "Run workflow" -> fills the 2026 blanks
+  backfillCommits('2026-06-20', '2026-11-29', 4, 0.15).catch((err) => {
+    console.error(err);
+    process.exit(1);
+  });
+} else {
+  // Runs automatically every day on schedule -> commits for today
+  backfillCommits(today, today, 4, 0).catch((err) => {
+    console.error(err);
+    process.exit(1);
+  });
+}
